@@ -1,0 +1,84 @@
+// ================================================================================
+// FILE: samples/storescripts/orbital-command-credits.rssc
+// PROJECT: RaggieSoft StoreTrainer 2.0 — Sample Binary Save-Game StoreScript
+// WEBSITE: https://storetrainer.raggiesoft.com
+// LICENSE: MIT License (Copyright (c) 2026 Michael P. Ragsdale / RaggieSoft)
+//
+// PLAIN-ENGLISH OVERVIEW FOR 100-LEVEL READERS:
+//   What is this file?
+//     This is a sample **StoreScript** (`.rssc`) save-game patcher for RaggieSoft
+//     StoreTrainer 2.0! Instead of poking live memory while a game runs, a
+//     StoreScript safely opens a saved game file on disk, creates an automatic
+//     backup copy first, updates values like campaign credits or resources within
+//     safe minimum/maximum limits, recalculates the save file's checksum so the
+//     game accepts the modified save, and writes the updated file back to disk.
+//
+//   Why does Line 19 say `use storescript;`?
+//     Declaring `use storescript;` activates RaggieScript's **Save-Trainer Safety
+//     Sandbox**. Inside this sandbox, a script is ONLY allowed to inspect and edit
+//     the save buffer you selected—it is completely blocked at compile time from
+//     launching programs, touching system folders, or accessing the network!
+// ================================================================================
+
+use storescript;
+
+// Step 1: Register human-readable metadata for StoreTrainer's Save Patcher window.
+//   - `id`: Unique identifier for this save trainer profile.
+//   - `title`: Friendly title shown in StoreTrainer ("Ad Astra: Orbital Command").
+//   - `saveGlob`: File pattern helping the File Picker filter matching save files.
+storescript.profile(
+    id: "orbital-command-campaign",
+    title: "Ad Astra: Orbital Command — Campaign Credits & Fuel Booster",
+    saveGlob: "*.sav"
+);
+
+// Step 2: `applyPatch` — Invoked when the player clicks "Apply Save Patch" in StoreTrainer.
+//   How binary save patching works step by step:
+//     1. `storescript.backupSave("pre-credits")` snapshots the original save bytes
+//        in memory before changing a single byte.
+//     2. `storescript.findPatternHex("4F 52 42 43 ?? ?? 01 00")` scans the binary
+//        save file for the `"ORBC"` campaign header followed by two wildcard bytes
+//        (`?? ??`, which match any campaign mission number!) and version `01 00`.
+//     3. Immediately after that 8-byte header (`headerPos + 8`), the game stores
+//        32-bit little-endian Campaign Credits (`+8`) and Reactor Fuel (`+12`).
+//     4. `storescript.writeI32LE(...)` writes the boosted numbers while clamping
+//        them to `[0 .. 999999]` so a 32-bit signed integer never overflows!
+//     5. Finally, if the save file ends with a 4-byte CRC-32 checksum over the
+//        payload bytes, `storescript.crc32Range(...)` recomputes the exact IEEE
+//        CRC-32 digest and stores it in the last 4 bytes.
+fn applyPatch(targetCredits: int = 250000, targetFuel: int = 50000) -> bool {
+    // Always create an undo snapshot before modifying the save buffer.
+    let backupId = storescript.backupSave("pre-orbital-boost");
+    if (backupId == "") {
+        return false;
+    }
+
+    // Search for the 8-byte "ORBC" ("4F 52 42 43") campaign header signature.
+    let headerPos = storescript.findPatternHex("4F 52 42 43 ?? ?? 01 00", 0);
+    if (headerPos < 0) {
+        return false;
+    }
+
+    // Patch Campaign Credits at `headerPos + 8` and Reactor Fuel at `headerPos + 12`,
+    // clamped safely between 0 and 999,999.
+    let creditsOffset = headerPos + 8;
+    let fuelOffset    = headerPos + 12;
+    storescript.writeI32LE(creditsOffset, targetCredits, min: 0, max: 999999);
+    storescript.writeI32LE(fuelOffset, targetFuel, min: 0, max: 999999);
+
+    // Recompute the trailing 4-byte save checksum when the buffer is at least 20 bytes long.
+    let totalBytes = storescript.size();
+    if (totalBytes >= 20) {
+        let payloadLen = totalBytes - 4;
+        let freshCrc   = storescript.crc32Range(0, payloadLen);
+        storescript.writeU32LE(payloadLen, freshCrc);
+    }
+    return true;
+}
+
+// Step 3: Built-in self-test block (`StoreTrainer -> Run Script Self-Tests`).
+//   Verifies that the script compiles cleanly inside the `storescript` sandbox!
+test "Orbital Command profile metadata registers cleanly" {
+    let info = storescript.profile("orbital-command-campaign", "Ad Astra: Orbital Command", "*.sav");
+    assert(info["id"] == "orbital-command-campaign", "Expected matching profile id");
+}

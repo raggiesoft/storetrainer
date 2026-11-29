@@ -1,0 +1,68 @@
+// ================================================================================
+// FILE: src/StoreTrainer.rc
+// PROJECT: RaggieSoft StoreTrainer 2.0 (Win32 Resource Script)
+// LICENSE: MIT License (Copyright (c) 2026 Michael P. Ragsdale / RaggieSoft)
+//
+// PLAIN-ENGLISH OVERVIEW FOR 100-LEVEL READERS:
+//   What is a `.rc` ("Resource Script") file?
+//     Microsoft's Resource Compiler (`rc.exe`) compiles this file into binary
+//     resources embedded directly inside `StoreTrainer.exe`:
+//       1. `IDI_STORETRAINER_APP`: The multi-resolution StoreTrainer application
+//          icon displayed on the desktop, taskbar, and window title bar.
+//       2. `RT_MANIFEST` (`1 24`): Our Per-Monitor V2 DPI and Common Controls
+//          manifest (`StoreTrainer.manifest`).
+//       3. `IDR_STORETRAINER_ACCEL`: Keyboard shortcuts (`Ctrl+N`, `Ctrl+S`,
+//          `Ctrl+M` for Classic 1998 Compact Mode, `F5` to Play with Trainer,
+//          `Shift+F5` to Play Unassisted, `F1` for the User Guide).
+//       4. `VS_VERSION_INFO`: File properties shown when right-clicking
+//          `StoreTrainer.exe -> Properties -> Details` in File Explorer.
+// ================================================================================
+
+#include <windows.h>
+#include "StoreTrainerIds.hpp"
+
+IDI_STORETRAINER_APP ICON "..\\assets\\StoreTrainer.ico"
+1 24 "StoreTrainer.manifest"
+
+IDR_STORETRAINER_ACCEL ACCELERATORS
+BEGIN
+    "N",       2001, VIRTKEY, CONTROL, NOINVERT
+    "O",       2002, VIRTKEY, CONTROL, NOINVERT
+    "S",       2003, VIRTKEY, CONTROL, NOINVERT
+    "U",       2006, VIRTKEY, CONTROL, NOINVERT
+    "M",       2203, VIRTKEY, CONTROL, NOINVERT
+    VK_F5,     2101, VIRTKEY, NOINVERT
+    VK_F5,     2102, VIRTKEY, SHIFT,   NOINVERT
+    "K",       2103, VIRTKEY, CONTROL, NOINVERT
+    "J",       2105, VIRTKEY, CONTROL, NOINVERT
+    VK_F1,     2301, VIRTKEY, NOINVERT
+END
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 2,0,0,0
+ PRODUCTVERSION 2,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName",      "RaggieSoft"
+            VALUE "FileDescription",  "RaggieSoft StoreTrainer — PC Game & Companion Trainer Organizer"
+            VALUE "FileVersion",      "2.0.0.0"
+            VALUE "InternalName",     "StoreTrainer.exe"
+            VALUE "LegalCopyright",   "Copyright (c) 1998-2026 Michael P. Ragsdale (MIT License)"
+            VALUE "OriginalFilename", "StoreTrainer.exe"
+            VALUE "ProductName",      "RaggieSoft StoreTrainer"
+            VALUE "ProductVersion",   "2.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

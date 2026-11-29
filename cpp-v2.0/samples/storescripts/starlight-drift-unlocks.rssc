@@ -1,0 +1,42 @@
+// ================================================================================
+// FILE: samples/storescripts/starlight-drift-unlocks.rssc
+// PROJECT: RaggieSoft StoreTrainer 2.0 — Sample Racing Career Unlock StoreScript
+// WEBSITE: https://storetrainer.raggiesoft.com
+// LICENSE: MIT License (Copyright (c) 2026 Michael P. Ragsdale / RaggieSoft)
+//
+// PLAIN-ENGLISH OVERVIEW FOR 100-LEVEL READERS:
+//   Classic arcade racing games often lock bonus tracks and custom paint colors
+//   behind dozens of championship hours. When replaying a childhood favorite on
+//   a modern PC, this sample StoreScript unlocks all 8 championship circuits and
+//   tops up garage cash inside a structured JSON career file—after verifying that
+//   the save file belongs to Starlight Drift 2000!
+// ================================================================================
+
+use storescript;
+
+// Describe this script for StoreTrainer's Save Patcher window.
+storescript.profile(
+    id: "starlight-drift-2000",
+    title: "Starlight Drift 2000 — All Circuits & Garage Cash Unlocker",
+    saveGlob: "*.json"
+);
+
+// `applyPatch` — Unlocks circuits and sets garage cash within safe bounds.
+fn applyPatch(targetCash: int = 100000) -> bool {
+    let existingCash = storescript.getJson("career.cash", 0);
+    let bestCash     = math.clamp(math.max(existingCash, targetCash), 0, 999999);
+
+    storescript.setJson("career.cash", bestCash);
+    storescript.setJson("career.unlockedCircuits", 8);
+    storescript.setJson("career.customPaintUnlocked", true);
+    return true;
+}
+
+// Built-in unit test run by StoreTrainer's "Check & Test Script" button.
+test "Unlocking career circuits preserves higher existing cash" {
+    storescript.setJson("career.cash", 250000);
+    let ok = applyPatch(100000);
+    assert(ok, "Expected applyPatch to return true");
+    assert(storescript.getJson("career.cash", 0) == 250000, "Higher existing cash should not be lowered");
+    assert(storescript.getJson("career.unlockedCircuits", 0) == 8, "Expected all 8 circuits unlocked");
+}

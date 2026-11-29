@@ -1,0 +1,50 @@
+// ================================================================================
+// FILE: samples/storescripts/ironstone-tactics-party-save.rssc
+// PROJECT: RaggieSoft StoreTrainer 2.0 — Sample Structured JSON Save StoreScript
+// WEBSITE: https://storetrainer.raggiesoft.com
+// LICENSE: MIT License (Copyright (c) 2026 Michael P. Ragsdale / RaggieSoft)
+//
+// PLAIN-ENGLISH OVERVIEW FOR 100-LEVEL READERS:
+//   Many modern independent PC games store their saved games as human-readable
+//   JSON files instead of raw binary bytes. This sample StoreScript demonstrates
+//   how `storescript.getJson(...)` and `storescript.setJson(...)` read and update
+//   nested save properties (like `"party.gold"` and `"party.supplies"`) cleanly
+//   without breaking the rest of the player's save file!
+// ================================================================================
+
+use storescript;
+
+// Register metadata displayed in StoreTrainer 2.0's Save Patcher dialog.
+storescript.profile(
+    id: "ironstone-tactics-99",
+    title: "Ironstone Tactics — Campaign Gold & Supply Booster",
+    saveGlob: "*.json"
+);
+
+// `applyPatch` — Safely boosts `party.gold` and `party.supplies` while preserving
+// every other quest flag, character level, and inventory item in the JSON save!
+fn applyPatch(bonusGold: int = 50000, minSupplies: int = 500) -> bool {
+    // Read existing gold (defaulting to 0 if the key is missing in a brand-new save).
+    let currentGold     = storescript.getJson("party.gold", 0);
+    let currentSupplies = storescript.getJson("party.supplies", 0);
+
+    // Clamp gold at 999,999 so the in-game counter display never wraps around.
+    let updatedGold = math.clamp(currentGold + bonusGold, 0, 999999);
+    let updatedSup  = math.max(currentSupplies, minSupplies);
+
+    // Write the updated fields back into the structured save document.
+    storescript.setJson("party.gold", updatedGold);
+    storescript.setJson("party.supplies", updatedSup);
+    storescript.setJson("meta.patchedByStoreTrainer", true);
+    return true;
+}
+
+// Built-in verification test executed by StoreTrainer's "Check & Test Script" button!
+test "JSON party gold and supplies boost accurately" {
+    storescript.setJson("party.gold", 1200);
+    storescript.setJson("party.supplies", 40);
+    let ok = applyPatch(10000, 500);
+    assert(ok, "applyPatch should succeed");
+    assert(storescript.getJson("party.gold", 0) == 11200, "Gold should increase by 10,000");
+    assert(storescript.getJson("party.supplies", 0) == 500, "Supplies should raise to 500 floor");
+}
