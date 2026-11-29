@@ -37,9 +37,13 @@
 
 #pragma once
 
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#include <winsock2.h>
 #include <windows.h>
 
 #define RSW_RSSC_DLL_TARGET 1
@@ -375,9 +379,9 @@ inline bool ParseStfxJson(std::string_view jsonText, StoreFileProfile& outProfil
 
     p.trainers.clear();
     auto trIt = root.mapVal->find("trainers");
-    if (trIt != root.mapVal->end() && trIt->second.kind == rsw::rssc::ValKind::List && trIt->second.listVal) {
+    if (trIt != root.mapVal->end() && trIt->second.kind == rsw::rssc::ValKind::Array && trIt->second.arrVal) {
         int idx = 1;
-        for (const auto& item : *trIt->second.listVal) {
+        for (const auto& item : *trIt->second.arrVal) {
             if (item.kind != rsw::rssc::ValKind::Map) continue;
             TrainerEntry te{};
             te.id                 = MapGetStr(item, "id", MakeShortId(idx++).c_str());
@@ -404,8 +408,8 @@ inline bool ParseStfxJson(std::string_view jsonText, StoreFileProfile& outProfil
 
     p.hotkeys.clear();
     auto hkIt = root.mapVal->find("hotkeys");
-    if (hkIt != root.mapVal->end() && hkIt->second.kind == rsw::rssc::ValKind::List && hkIt->second.listVal) {
-        for (const auto& item : *hkIt->second.listVal) {
+    if (hkIt != root.mapVal->end() && hkIt->second.kind == rsw::rssc::ValKind::Array && hkIt->second.arrVal) {
+        for (const auto& item : *hkIt->second.arrVal) {
             if (item.kind != rsw::rssc::ValKind::Map) continue;
             HotkeyItem hk{};
             hk.keys   = MapGetStr(item, "keys", "");

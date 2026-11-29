@@ -607,9 +607,9 @@ inline LRESULT CALLBACK NfoDialogWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                         }
                     }
                     ctx->importedHotkeys = (added > 0);
-                    const std::wstring msg = L"Imported " + std::to_wstring(added) + L" shortcut key row(s) into " +
-                                             ctx->profile->DisplayTitleWide() + L"!";
-                    ::MessageBoxW(hwnd, msg.c_str(), L"Shortcuts Imported", MB_ICONINFORMATION | MB_OK);
+                    const std::wstring infoMsg = L"Imported " + std::to_wstring(added) + L" shortcut key row(s) into " +
+                                                 ctx->profile->DisplayTitleWide() + L"!";
+                    ::MessageBoxW(hwnd, infoMsg.c_str(), L"Shortcuts Imported", MB_ICONINFORMATION | MB_OK);
                 }
                 return 0;
             }

@@ -5,6 +5,9 @@ Thumbs.db
 desktop.ini
 
 # Ignore .NET & C++ build outputs and compiled setup binaries
+cpp-v2.0/bin/
+cpp-v2.0/build/
+cpp-v2.0/help/out/
 dotnet-v2.0/**/bin/
 dotnet-v2.0/**/obj/
 dotnet-v2.0/**/x64/

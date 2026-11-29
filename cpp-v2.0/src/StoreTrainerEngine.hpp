@@ -428,7 +428,7 @@ inline StoreScriptRunSummary ValidateAndTestStoreScript(
     // Require `use storescript;` so StoreTrainer NEVER executes unrestricted setup scripts
     // inside the Save-Game Patcher!
     bool hasStoreScriptSandbox = false;
-    for (const auto& dom : prog.importedDomains) {
+    for (const auto& dom : prog.capabilities) {
         if (rsw::rssc::plat::EqualsIgnoreCase(dom, "storescript")) {
             hasStoreScriptSandbox = true;
             break;
@@ -487,7 +487,7 @@ inline StoreScriptRunSummary ApplyStoreScriptToSaveFile(
     }
 
     bool hasStoreScriptSandbox = false;
-    for (const auto& dom : prog.importedDomains) {
+    for (const auto& dom : prog.capabilities) {
         if (rsw::rssc::plat::EqualsIgnoreCase(dom, "storescript")) {
             hasStoreScriptSandbox = true;
             break;

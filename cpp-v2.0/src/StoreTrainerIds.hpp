@@ -22,6 +22,11 @@
 
 #pragma once
 
+// Resource & Accelerator Table IDs (Shared with both `rc.exe` and C++20!)
+#define IDI_STORETRAINER_APP       101
+#define IDR_STORETRAINER_ACCEL     102
+
+#ifndef RC_INVOKED
 namespace storetrainer {
 
 // --------------------------------------------------------------------------------
@@ -45,12 +50,6 @@ inline constexpr const wchar_t* kFictitiousDisclaimer =
     L"entity with LLC, Trust, or Holdings in its name across the RaggieSoft network are "
     L"works of fiction. Any resemblance to actual persons (living or dead), businesses, "
     L"institutions, or events is purely coincidental.";
-
-// --------------------------------------------------------------------------------
-// 2. Resource & Accelerator Table IDs (Shared with `StoreTrainer.rc`)
-// --------------------------------------------------------------------------------
-#define IDI_STORETRAINER_APP       101
-#define IDR_STORETRAINER_ACCEL     102
 
 // --------------------------------------------------------------------------------
 // 3. Offline `F1` Help Context IDs (Matched 1:1 in `help/storetrainer-help.rshp`)
@@ -162,3 +161,4 @@ enum CommandId : int {
 };
 
 } // namespace storetrainer
+#endif // !RC_INVOKED
