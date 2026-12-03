@@ -1,0 +1,221 @@
+; ==============================================================================
+; FILE: projects/apps/storetrainer/storetrainer.rsip
+; APPLICATION: RaggieSoft StoreTrainer (v2.0.0 — Static /MT Win32 C++20 + StoreScript)
+; COMPILER: RaggieSoft Installer Studio v1.0.0 (`Engine = raggiescript-msi`)
+; ==============================================================================
+; PLAIN-ENGLISH OVERVIEW FOR 100-LEVEL READERS:
+;   Packages **RaggieSoft StoreTrainer v2.0.0** (`x64` & `ARM64` zero-dependency
+;   static `/MT` Win32 C++20) using RaggieSoft Installer Studio v1.0.0 GA:
+;     - `WizardLayout = fullscreenteal` (`#008080` Microsoft ACME Setup Engine
+;       backdrop + floating 3D `#C0C0C0` dialog, honoring StoreTrainer's 1998
+;       Visual Basic 6.0 origin story—while automatically switching to OS
+;       Contrast Theme colors when High Contrast is enabled!).
+;     - `SetupTypePreset = win95_classic` (`Typical` / `Compact` / `Complete` / `Custom`).
+;     - `Engine = raggiescript-msi` (`storetrainer-setup.rssc` compiled into
+;       `RsscMsiCa.dll` with `MsiSetExternalUIRecord` inside `SetupWizard.exe` —
+;       NEVER broken `MsiEmbeddedUI`!): performs an Office 97 -> Office 2000
+;       silent transactional takeover of Classic StoreTrainer 1.0 & 1.1 with
+;       automatic LIFO rollback protection while keeping `My StoreFiles` safe!
+;     - Zero external runtime prerequisites (`0` `.NET` or `VCRUNTIME` downloads!).
+; ==============================================================================
+
+@include "..\..\shared\raggiesoft-defaults.rsii"
+
+[Package]
+SchemaVersion            = 1.0
+Name                     = RaggieSoft StoreTrainer
+Tagline                  = PC Game, Companion Trainer & StoreScript Save Organizer
+WebsiteLabel             = storetrainer.raggiesoft.com
+Version                  = 2.0.0
+Manufacturer             = RaggieSoft
+Engine                   = raggiescript-msi
+Script                   = storetrainer-setup.rssc
+UpgradeCode              = {E20427FF-5DC2-569E-A13A-D7237BE67EA2}
+Architecture             = $(ARCH)
+Scope                    = machine
+OutputName               = raggiesoft-storetrainer-v$(VERSION)-$(ARCH)
+UniversalOutputName      = raggiesoft-storetrainer-v$(VERSION)
+BuildUniversal           = true
+UniversalDownloadBaseUrl = https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v$(VERSION)
+OutputDir                = out
+BuildBootstrapper        = true
+AboutUrl                 = https://storetrainer.raggiesoft.com
+
+[Upgrade]
+Strategy                 = major
+Schedule                 = early
+MigrateFeatures          = true
+UpdateFeedUrl            = https://assets.raggiesoft.com/desktop-apps/windows/apps-manifest.json
+
+; Inside-the-MSI RaggieScript Custom Actions (`RsscMsiCa.dll`):
+;   1. Immediate 32-bit Classic StoreTrainer 1.0 / 1.1 discovery.
+;   2. Office 97 -> Office 2000 silent deferred assimilation with automatic LIFO rollback.
+;   3. Optional per-user preference cache cleanup on Safe Uninstall (`REMOVE_PREFS=1`).
+[CustomAction.DetectClassicStoreTrainer1x]
+Type                     = raggiescript
+Function                 = detectClassicStoreTrainer1x
+Execution                = immediate
+Impersonate              = true
+After                    = CostFinalize
+
+[CustomAction.AssimilateClassicStoreTrainer1x]
+Type                     = raggiescript
+Function                 = assimilateClassicStoreTrainer1x
+Execution                = deferred
+Impersonate              = false
+Before                   = InstallFiles
+Condition                = NOT REMOVE~="ALL"
+
+[CustomAction.CleanupStoreTrainerUserPrefs]
+Type                     = raggiescript
+Function                 = cleanupStoreTrainerUserPrefs
+Execution                = deferred
+Impersonate              = true
+Before                   = RemoveFiles
+Condition                = REMOVE~="ALL"
+
+[Install]
+DefaultSubdir            = RaggieSoft\StoreTrainer
+StartMenuFolder          = RaggieSoft StoreTrainer
+MainExecutable           = StoreTrainer.exe
+
+[UI]
+WizardLayout             = fullscreenteal
+SetupTypePreset          = win95_classic
+MsiDialogPreset          = express_custom
+AccentPrimaryHex         = #107C74
+AccentSecondaryHex       = #D97706
+LicenseRtf               = License.rtf
+IconFile                 = ..\..\..\..\storetrainer\cpp-v2.0\assets\StoreTrainer.ico
+InstallButtonText        = &Install
+FinishLaunchCheckbox     = &Open RaggieSoft StoreTrainer when setup finishes
+
+[Feature.Main]
+Title                    = StoreTrainer Game & Trainer Organizer
+Description              = Pair classic and modern PC games with companion trainers, StoreScript save boosters, save-game backups, and floating cheat cards.
+Inclusion                = minimal
+DisallowAbsent           = true
+
+[Feature.HelpDocs]
+Parent                   = Main
+Title                    = Offline User Guide (F1 Help)
+Description              = Built-in offline user guide and searchable help viewer for keyboard shortcuts, save backups, and StoreScript.
+Inclusion                = typical
+
+[Feature.Samples]
+Title                    = Sample StoreScript Save-Game Boosters
+Description              = Three starter StoreScript (.rssc) save-game booster examples with built-in safety self-tests.
+Inclusion                = typical
+
+[Billboard.Trainers]
+Headline                 = Born in 1998 — Built for Classic & Modern PCs
+Body                     = Launch any PC game alongside its companion trainer, toggle 1998 Compact Mode (Ctrl+M), or play unassisted anytime.
+Glyph                    = Play
+
+[Billboard.Backups]
+Headline                 = Save-Game Backup Insurance & StoreScript Boosters
+Body                     = Back up your saved games automatically before testing trainers, read classic .NFO art, and apply safe StoreScript boosts.
+Glyph                    = ShieldCheck
+
+[Billboard.ClassicImport]
+Headline                 = Seamless Upgrade from Classic StoreTrainer 1.0 & 1.1
+Body                     = Automatically upgrades classic installations and imports your My StoreFiles profiles while keeping originals intact.
+Glyph                    = Folder
+
+[Payload.MainExe]
+Source                   = ..\..\..\..\storetrainer\cpp-v2.0\build\INSTALLDIR\Release\$(ARCH)\StoreTrainer.exe
+Feature                  = Main
+
+[Payload.HelpViewer]
+Source                   = ..\..\..\..\storetrainer\cpp-v2.0\build\INSTALLDIR\Release\$(ARCH)\HelpViewer
+TargetSubdir             = HelpViewer
+Feature                  = HelpDocs
+
+[Payload.HelpManual]
+Source                   = ..\..\..\..\storetrainer\cpp-v2.0\build\INSTALLDIR\Release\$(ARCH)\HelpModules\raggiesoft.storetrainer
+TargetSubdir             = HelpModules\raggiesoft.storetrainer
+Feature                  = HelpDocs
+
+[Payload.Samples]
+Source                   = ..\..\..\..\storetrainer\cpp-v2.0\build\INSTALLDIR\Release\$(ARCH)\Samples\StoreScripts
+TargetSubdir             = Samples\StoreScripts
+Feature                  = Samples
+
+[FileAssociation.StfxProfile]
+Extension                = .stfx
+ProgId                   = RaggieSoft.StoreTrainer.Profile
+Description              = RaggieSoft StoreTrainer Game Profile
+TargetFile               = StoreTrainer.exe
+ContentType              = application/x-raggiesoft-storetrainer
+PerceivedType            = document
+Verbs                    = open:&Open in StoreTrainer:"%1"
+Advertise                = false
+Feature                  = Main
+
+[Shortcut.StartLink]
+Name                     = RaggieSoft StoreTrainer
+TargetFile               = StoreTrainer.exe
+Location                 = StartMenu
+Feature                  = Main
+
+[Shortcut.HelpStart]
+Name                     = StoreTrainer User Guide
+TargetFile               = HelpViewer\RaggieSoftHelp.exe
+Arguments                = "--module raggiesoft.storetrainer"
+Location                 = StartMenu
+Feature                  = HelpDocs
+
+[Shortcut.DesktopLink]
+Name                     = RaggieSoft StoreTrainer
+TargetFile               = StoreTrainer.exe
+Location                 = Desktop
+Feature                  = Main
+
+[Registry.InstallPath]
+Root                     = HKLM
+Key                      = Software\RaggieSoft\StoreTrainer
+Name                     = Install Path
+Value                    = [INSTALLDIR]
+Feature                  = Main
+
+[Registry.ProductVersion]
+Root                     = HKLM
+Key                      = Software\RaggieSoft\StoreTrainer
+Name                     = Product Version
+Value                    = 2.0.0
+Feature                  = Main
+
+[Registry.HelpModulePath]
+Root                     = HKLM
+Key                      = Software\RaggieSoft\HelpModules
+Name                     = raggiesoft.storetrainer
+Value                    = [INSTALLDIR]HelpModules\raggiesoft.storetrainer
+Feature                  = HelpDocs
+
+[Registry.UriProtocolRoot]
+Root                     = HKCR
+Key                      = raggiesoft-storetrainer
+Name                     = @
+Value                    = URL:RaggieSoft StoreTrainer Protocol
+Feature                  = Main
+
+[Registry.UriProtocolFlag]
+Root                     = HKCR
+Key                      = raggiesoft-storetrainer
+Name                     = URL Protocol
+Value                    = raggiesoft-storetrainer
+Feature                  = Main
+
+[Registry.UriProtocolIcon]
+Root                     = HKCR
+Key                      = raggiesoft-storetrainer\DefaultIcon
+Name                     = @
+Value                    = "[INSTALLDIR]StoreTrainer.exe",0
+Feature                  = Main
+
+[Registry.UriProtocolCmd]
+Root                     = HKCR
+Key                      = raggiesoft-storetrainer\shell\open\command
+Name                     = @
+Value                    = "[INSTALLDIR]StoreTrainer.exe" "%1"
+Feature                  = Main
