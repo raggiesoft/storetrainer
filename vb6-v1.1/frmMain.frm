@@ -13,6 +13,14 @@ Begin VB.Form frmMain
    ScaleHeight     =   4905
    ScaleWidth      =   6615
    StartUpPosition =   2  'CenterScreen
+   Begin VB.CommandButton cmdLaunchGameOnly 
+      Caption         =   "Play &Game Only"
+      Height          =   495
+      Left            =   3720
+      TabIndex        =   19
+      Top             =   4320
+      Width           =   1575
+   End
    Begin VB.CommandButton cmdLaunch 
       Caption         =   "&Launch"
       Height          =   495
@@ -251,8 +259,12 @@ Begin VB.Form frmMain
          Caption         =   "-"
       End
       Begin VB.Menu mnuProjectLaunch 
-         Caption         =   "&Launch"
+         Caption         =   "&Launch Game + Trainer"
          Shortcut        =   ^L
+      End
+      Begin VB.Menu mnuProjectLaunchGameOnly 
+         Caption         =   "Play &Game Only (No Trainer)"
+         Shortcut        =   ^G
       End
    End
    Begin VB.Menu mnuHelp 
@@ -283,9 +295,9 @@ Option Explicit
 ' PLAIN-ENGLISH OVERVIEW (FOR A 100-LEVEL BEGINNER):
 '   What is this file?
 '     In Visual Basic 6.0, a '.frm' file combines two sections in plain text:
-'       1. Lines 1–247: The visual window layout (measured in VB6 'Twips', where
+'       1. Lines 1-280: The visual window layout (measured in VB6 'Twips', where
 '          15 Twips = 1 standard 96-DPI pixel; notice the 'picXPShim' PictureBoxes
-'          inside each Frame — a classic VB6 trick preventing black radio/checkbox
+'          inside each Frame - a classic VB6 trick preventing black radio/checkbox
 '          artifacts when Windows XP Visual Styles are enabled!).
 '       2. Everything below 'Option Explicit': The event-driven VB6 code-behind.
 '
@@ -305,7 +317,7 @@ Private Sub Form_Load()
     SetFileName "untitled"
     SetFileFlag False, Me
     RefreshRecentFilesMenu
-    ' Disable Check for Updates automatically on vintage offline OSes (Win95–Win8.1)
+    ' Disable Check for Updates automatically on vintage offline OSes (Win95-Win8.1)
     ' or when the external modern updater binary is absent!
     Me.mnuHelpUpdate.Enabled = (FindModernUpdaterPath() <> "")
 End Sub
@@ -540,6 +552,10 @@ Private Sub cmdLaunch_Click()
     doLaunch
 End Sub
 
+Private Sub cmdLaunchGameOnly_Click()
+    doLaunchGameOnly
+End Sub
+
 Private Function DisplaySaveAs() As String
     On Error GoTo Trapper
     With Me.cdgStoreFile
@@ -630,6 +646,10 @@ End Sub
 
 Private Sub mnuProjectLaunch_Click()
     doLaunch
+End Sub
+
+Private Sub mnuProjectLaunchGameOnly_Click()
+    doLaunchGameOnly
 End Sub
 
 Private Sub mnuProjectSwitchTrainer_Click()
@@ -740,6 +760,19 @@ Private Sub doLaunch()
                 MsgBox "The game file path does not exist!", vbExclamation, App.Title
             Case Else
                 MsgBox "Unable to start the game or trainer (Error " & iLaunch & ").", vbExclamation, App.Title
+        End Select
+    End If
+End Sub
+
+Private Sub doLaunchGameOnly()
+    Dim iLaunch As Integer
+    iLaunch = LaunchGameOnly()
+    If iLaunch <> 0 Then
+        Select Case iLaunch
+            Case 3
+                MsgBox "The game file path does not exist! Please select a valid game executable first.", vbExclamation, App.Title
+            Case Else
+                MsgBox "Unable to start the game (Error " & iLaunch & ").", vbExclamation, App.Title
         End Select
     End If
 End Sub

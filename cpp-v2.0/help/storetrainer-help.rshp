@@ -1,0 +1,113 @@
+; ==============================================================================
+; FILE: desktop-apps/storetrainer/cpp-v2.0/help/storetrainer-help.rshp
+; PROJECT: RaggieSoft StoreTrainer 2.0 — Offline F1 User Guide Manifest
+; COMPILER: RaggieSoft Help Studio (rshbuild.exe)
+; LICENSE: MIT License (Code) / CC BY-SA 4.0 (Documentation)
+; ==============================================================================
+; PLAIN-ENGLISH OVERVIEW FOR 100-LEVEL READERS:
+;   What is this `.rshp` file?
+;     This plain-text manifest tells RaggieSoft Help Studio (`rshbuild.exe`) how
+;     to compile our Markdown help articles in `topics/` into StoreTrainer 2.0's
+;     built-in offline Help pack (`raggiesoft.storetrainer`) and standalone viewer
+;     (`StoreTrainerHelp.exe`), wiring `F1` shortcut context IDs `0x1001`..`0x1006`
+;     directly to each window inside StoreTrainer 2.0!
+; ==============================================================================
+
+[Project]
+ModuleId                 = raggiesoft.storetrainer
+Name                     = RaggieSoft StoreTrainer
+Version                  = 2.0.0
+Publisher                = RaggieSoft
+Description              = Offline User Guide for RaggieSoft StoreTrainer — PC Game & Companion Trainer Organizer.
+DefaultTopic             = welcome
+Language                 = en-US
+OnlineDocsUrl            = https://storetrainer.raggiesoft.com
+CanonicalSiteUrl         = https://storetrainer.raggiesoft.com
+SourceRepoUrl            = https://github.com/raggiesoft/storetrainer
+CompanionUrl             = https://raggiesoft.com
+CompanionLabel           = RaggieSoft Hub
+
+[UI]
+AccentPrimaryHex         = #107C74
+AccentSecondaryHex       = #B45309
+
+[Build]
+OutputDir                = out
+StandaloneExeName        = StoreTrainerHelp.exe
+BuildModulePack          = true
+BuildStandaloneExe       = true
+BuildWebPortal           = false
+BuildSdkHeaders          = false
+BuildVpatReport          = false
+IncludeNetworkBar        = true
+
+[Topic.welcome]
+Title                    = Getting Started & Classic 1998 Compact Mode
+Category                 = Getting Started
+Source                   = topics/welcome.md
+Summary                  = Pair PC games with companion trainers, switch to Classic 1998 Compact Mode (Ctrl+M), and learn StoreTrainer's 1998 origin story.
+Keywords                 = welcome, 1998, compact mode, launch, trainer, unassisted, game
+
+[Topic.upgrading-and-backups]
+Title                    = Classic StoreFile Upgrades & Save-Game Backup Insurance
+Category                 = Library & Safety
+Source                   = topics/upgrading-and-backups.md
+Summary                  = Import classic .stf profiles non-destructively, unpack trainer .zip archives, and protect saved games with automatic backups.
+Keywords                 = stf, stfx, upgrade wizard, zip, save backup, restore, trainer insurance
+
+[Topic.storescript]
+Title                    = StoreScript Save-Game Patcher
+Category                 = Companion Tools
+Source                   = topics/storescript.md
+Summary                  = Safely boost campaign gold, credits, or unlocks in saved games with automatic backup copies before any change.
+Keywords                 = storescript, save patcher, rssc, gold, credits, backup
+
+[Topic.nfo-and-cheatcard]
+Title                    = Classic .NFO Reader & Pinned Shortcut Cheat Card
+Category                 = Companion Tools
+Source                   = topics/nfo-and-cheatcard.md
+Summary                  = View classic trainer info art cleanly, import shortcut keys in one click, and pin a floating Cheat Card beside your game.
+Keywords                 = nfo, readme, ascii art, cheat card, hotkeys, shortcuts, about
+
+[Index.idx-compact]
+Term                     = Classic 1998 Compact Mode (Ctrl+M)
+Category                 = Views
+Badge                    = Key
+Topic                    = welcome
+Anchor                   = classic-1998-compact-mode
+
+[Index.idx-upgrade]
+Term                     = Upgrading Classic .STF Profiles
+Category                 = Library
+Badge                    = Guide
+Topic                    = upgrading-and-backups
+Anchor                   = upgrading-classic-storefiles
+
+[Index.idx-backups]
+Term                     = Save-Game Backup Insurance
+Category                 = Safety
+Badge                    = Shield
+Topic                    = upgrading-and-backups
+Anchor                   = save-game-backup-insurance
+
+[Index.idx-storescript]
+Term                     = StoreScript Save-Game Boosters
+Category                 = Tools
+Badge                    = Script
+Topic                    = storescript
+Anchor                   = using-the-save-game-patcher
+
+[Index.idx-cheatcard]
+Term                     = Pinned Shortcut Cheat Card
+Category                 = Tools
+Badge                    = Card
+Topic                    = nfo-and-cheatcard
+Anchor                   = pinned-shortcut-cheat-card
+
+[ContextMap]
+IDH_MAIN_LIBRARY   = 0x1001 | welcome
+IDH_COMPACT_1998   = 0x1002 | welcome#classic-1998-compact-mode
+IDH_UPGRADE_WIZARD = 0x1003 | upgrading-and-backups#upgrading-classic-storefiles
+IDH_STORESCRIPT    = 0x1004 | storescript
+IDH_SAVE_BACKUPS   = 0x1005 | upgrading-and-backups#save-game-backup-insurance
+IDH_NFO_CHEATCARD  = 0x1006 | nfo-and-cheatcard

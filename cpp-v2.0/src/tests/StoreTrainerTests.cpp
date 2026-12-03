@@ -113,15 +113,15 @@ int wmain(int argc, wchar_t* argv[]) {
     {
         const auto stfFile = tempRoot / L"ClassicGame.stf";
         const std::string classicIni =
-            "[StoreTrainer]\r\n"
+            "[General]\r\n"
             "STF.Version=1.0\r\n"
-            "TrainerLaunchesGame=0\r\n"
-            "LaunchGameFirst=1\r\n"
             "LaunchDelay=3\r\n"
             "[Game]\r\n"
+            "LaunchGameFirst=true\r\n"
             "Path=C:\\RetroGames\\Starlight\\Drift.exe\r\n"
             "Switch=-nosound\r\n"
             "[Trainer]\r\n"
+            "TrainerLaunchesGame=false\r\n"
             "Path=C:\\RetroGames\\Starlight\\Plus4Trn.exe\r\n"
             "Switch=-fast\r\n";
         rsw::rssc::plat::WriteUtf8File(stfFile, classicIni);

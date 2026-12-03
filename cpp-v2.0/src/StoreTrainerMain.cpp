@@ -55,14 +55,14 @@ public:
         EnsureClassRegistered();
         palette_.Rebuild(themeChoice_);
 
-        const int initW = DpiScale(nullptr, 1140);
-        const int initH = DpiScale(nullptr, 760);
+        const int initW = DpiScale(nullptr, 1180);
+        const int initH = DpiScale(nullptr, 780);
 
         hwnd_ = ::CreateWindowExW(
             WS_EX_ACCEPTFILES,
             kMainClassName,
             L"RaggieSoft StoreTrainer 2.0 — PC Game & Companion Trainer Organizer",
-            WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
+            WS_OVERLAPPEDWINDOW,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
             initW,
@@ -372,7 +372,7 @@ private:
     void CreateAllChildControls() {
         HINSTANCE hi = ::GetModuleHandleW(nullptr);
         auto mkStatic = [&](const wchar_t* t) {
-            return ::CreateWindowExW(0, L"STATIC", t, WS_CHILD | WS_VISIBLE | SS_ENDELLIPSIS, 0, 0, 10, 10, hwnd_, nullptr, hi, nullptr);
+            return ::CreateWindowExW(0, L"STATIC", t, WS_CHILD | WS_VISIBLE | SS_ENDELLIPSIS | SS_NOPREFIX, 0, 0, 10, 10, hwnd_, nullptr, hi, nullptr);
         };
         auto mkEdit = [&](int id, DWORD extra = ES_AUTOHSCROLL) {
             return ::CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | extra,
@@ -383,7 +383,7 @@ private:
                                      0, 0, 10, 10, hwnd_, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), hi, nullptr);
         };
         auto mkGroup = [&](const wchar_t* t) {
-            return ::CreateWindowExW(0, L"BUTTON", t, WS_CHILD | WS_VISIBLE | BS_GROUPBOX, 0, 0, 10, 10, hwnd_, nullptr, hi, nullptr);
+            return ::CreateWindowExW(0, L"BUTTON", t, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | BS_GROUPBOX, 0, 0, 10, 10, hwnd_, nullptr, hi, nullptr);
         };
 
         // Top Header Banner
@@ -392,7 +392,7 @@ private:
         btnToggleCompact_ = mkBtn(L"1998 &Compact Mode (Ctrl+M)", IDC_BTN_COMPACT_MODE);
 
         // Left Sidebar — Game Library
-        grpLibrary_        = mkGroup(L"My Game & Trainer Library");
+        grpLibrary_        = mkGroup(L"My Game && Trainer Library");
         lblSearch_         = mkStatic(L"Search:");
         editSearch_        = mkEdit(IDC_SEARCH_BOX);
         chkFavFilter_      = mkBtn(L"★ &Favorites Only", IDC_FAV_FILTER_CHK, BS_AUTOCHECKBOX);
@@ -418,7 +418,7 @@ private:
         btnUnpackZip_      = mkBtn(L"Unpack .&ZIP", IDC_BTN_EXTRACT_ZIP);
 
         // Right Column — Profile Header & Launch Bar
-        grpProfileHeader_  = mkGroup(L"Selected Game Profile & One-Click Launch");
+        grpProfileHeader_  = mkGroup(L"Selected Game Profile && One-Click Launch");
         lblTitle_          = mkStatic(L"Game Title:");
         editTitle_         = mkEdit(IDC_EDIT_DISPLAY_NAME);
         lblCategory_       = mkStatic(L"Category:");
@@ -430,7 +430,7 @@ private:
         btnSaveProfile_    = mkBtn(L"&Save Profile", IDC_BTN_SAVE_CHANGES);
 
         // Game Executable & CPU Limiter Group
-        grpGame_           = mkGroup(L"1. PC Game Executable & Classic Compatibility");
+        grpGame_           = mkGroup(L"1. PC Game Executable && Classic Compatibility");
         lblGamePath_       = mkStatic(L"Game File (.exe):");
         editGamePath_      = mkEdit(IDC_EDIT_GAME_PATH);
         btnBrowseGame_     = mkBtn(L"Browse &Game...", IDC_BTN_BROWSE_GAME);
@@ -445,7 +445,7 @@ private:
         ::SendMessageW(comboCpuLimit_, CB_SETCURSEL, 0, 0);
 
         // Companion Trainers & StoreScript Group
-        grpTrainer_        = mkGroup(L"2. Companion Trainers, .NFO Art & StoreScript Save Boosters");
+        grpTrainer_        = mkGroup(L"2. Companion Trainers, .NFO Art && StoreScript Save Boosters");
         lblTrainerSlot_    = mkStatic(L"Active Trainer:");
         comboTrainerSlot_  = ::CreateWindowExW(0, L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST,
                                                0, 0, 10, 180, hwnd_, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_COMBO_TRAINER_SLOT)), hi, nullptr);
@@ -466,7 +466,7 @@ private:
         btnOpenScript_     = mkBtn(L"Save &Patcher...", IDC_BTN_OPEN_STORESCRIPT);
 
         // Launch Timing & Save-Game Backup Insurance Group
-        grpLaunchAndSave_  = mkGroup(L"3. Launch Sequence & Save-Game Backup Insurance");
+        grpLaunchAndSave_  = mkGroup(L"3. Launch Sequence && Save-Game Backup Insurance");
         radTogether_       = mkBtn(L"Start Trainer, Then Game", IDC_RADIO_LAUNCH_TOGETHER, BS_AUTORADIOBUTTON | WS_GROUP);
         radTrainerStarts_  = mkBtn(L"Trainer Starts Game Directly", IDC_RADIO_TRAINER_STARTS, BS_AUTORADIOBUTTON);
         radGameFirst_      = mkBtn(L"Start Game First, Then Trainer", IDC_RADIO_GAME_FIRST, BS_AUTORADIOBUTTON);
@@ -482,7 +482,7 @@ private:
         btnManageBackups_  = mkBtn(L"&Backups...", IDC_BTN_MANAGE_BACKUPS);
 
         // Shortcut Cheat Sheet & Personal Notes Group
-        grpHotkeys_        = mkGroup(L"4. Shortcut Cheat Sheet & Personal Notes");
+        grpHotkeys_        = mkGroup(L"4. Shortcut Cheat Sheet && Personal Notes");
         listHotkeys_       = ::CreateWindowExW(
             WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"",
             WS_CHILD | WS_VISIBLE | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_NOSORTHEADER,
@@ -523,8 +523,7 @@ private:
         ::GetClientRect(hwnd_, &rc);
         const int cw = std::max(360L, rc.right);
         const int ch = std::max(300L, rc.bottom);
-        const int s  = DpiScale(hwnd_, 1);
-        auto px = [&](int v) { return (v * s); };
+        auto px = [&](int v) { return DpiScale(hwnd_, v); };
 
         const int bannerH = px(54);
         const int statusH = px(26);
@@ -609,7 +608,7 @@ private:
         // ========================================================================
         // MODERN TWO-COLUMN LIBRARY & MULTI-TRAINER WORKSPACE LAYOUT
         // ========================================================================
-        ::SetWindowTextW(grpProfileHeader_, L"Selected Game Profile & One-Click Launch");
+        ::SetWindowTextW(grpProfileHeader_, L"Selected Game Profile && One-Click Launch");
         const int topY  = bannerH + px(8);
         const int bodyH = std::max(px(400), ch - topY - statusH - px(4));
         const int leftW = std::clamp(cw * 29 / 100, px(280), px(345));
@@ -771,12 +770,12 @@ private:
 
         RECT wr{};
         ::GetWindowRect(hwnd_, &wr);
-        const int targetW = DpiScale(hwnd_, compact ? 610 : 1140);
-        const int targetH = DpiScale(hwnd_, compact ? 495 : 760);
+        const int targetW = DpiScale(hwnd_, compact ? 640 : 1180);
+        const int targetH = DpiScale(hwnd_, compact ? 505 : 780);
         ::SetWindowPos(hwnd_, nullptr, wr.left, wr.top, targetW, targetH, SWP_NOZORDER | SWP_NOACTIVATE);
         LayoutControls();
         PopulateFormFromCurrentProfile();
-        ::RedrawWindow(hwnd_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
+        ::RedrawWindow(hwnd_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW);
         SetStatus(compact
                       ? L"Switched to Classic 1998 Single-Window Compact Mode (press Ctrl+M anytime to return to Full Library View)."
                       : L"Returned to Full Two-Column Game & Trainer Library View.");

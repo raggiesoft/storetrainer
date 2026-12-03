@@ -7,14 +7,15 @@
 ;
 ; PLAIN-ENGLISH OVERVIEW (FOR A 100-LEVEL BEGINNER):
 ;   What is this file?
-;     This '.nsi' script compiles 'tssetup110.exe' — the full retro installer for
+;     This '.nsi' script compiles 'tssetup110.exe' - the full retro installer for
 ;     classic 32-bit Visual Basic 6.0 StoreTrainer v1.1!
 ;
-;   Why stay on NSIS with 'Unicode false' for v1.1 while v2.0 uses Inno Setup 7?
-;     - Inno Setup 7 requires Windows 7 SP1 / Windows 10+ and 64-bit CPUs.
-;     - By declaring 'Unicode false' right at the top of this NSIS script, NSIS 3
-;       compiles an x86 ANSI installer stub using '*A' Win32 APIs that genuinely
-;       runs on vintage Windows 95, Windows 98, and Windows 2000 retro gaming PCs!
+;   Why stay on NSIS with 'Unicode false' for v1.1 while v2.0 uses RaggieSoft Installer Studio?
+;     - Modern 64-bit Windows Installer (.msi) packages target Windows 10/11 x64 & ARM64.
+;     - By declaring 'Unicode false' right at the top of this NSIS script alongside
+;       InstallSpiderUI ('ISUI.nsh'), NSIS 3 compiles an x86 ANSI installer stub using
+;       '*A' Win32 APIs that genuinely runs on vintage Windows 95 (4.0.950), 98, ME,
+;       NT 4.0 SP3+, and Windows 2000 SP4 retro gaming PCs!
 ;
 ;   What did v1.1 fix and add compared to v1.0's TSSetup.nsi?
 ;     1. Explicit 'Unicode false' so NSIS 3 preserves Windows 95 compatibility.
@@ -45,6 +46,7 @@ Var scr_exit_code
 Var TSTOREVER
 Var UNINSREG
 Var IS_INSTALLED
+Var ALREADY_INSTALLED
 Var TSTORESETUP
 Var hMutexCheck
 
@@ -110,18 +112,18 @@ VIAddVersionKey "FileVersion" "${Expv_1}.${Expv_2}.${Expv_3}.${Expv_4}"
 ; ==============================================================================
 Section "-Required System Components" SysComp
   DetailPrint "Checking Microsoft Visual Basic 6.0 Runtime..."
-  !insertmacro InstallLib REGDLL "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\msvbvm60.dll" "$SYSDIR\msvbvm60.dll" "$SYSDIR"
-  !insertmacro InstallLib REGDLL "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\oleaut32.dll" "$SYSDIR\oleaut32.dll" "$SYSDIR"
-  !insertmacro InstallLib REGDLL "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\olepro32.dll" "$SYSDIR\olepro32.dll" "$SYSDIR"
-  !insertmacro InstallLib REGDLL "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\comcat.dll" "$SYSDIR\comcat.dll" "$SYSDIR"
-  !insertmacro InstallLib DLL "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\asycfilt.dll" "$SYSDIR\asycfilt.dll" "$SYSDIR"
-  !insertmacro InstallLib TLB "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\stdole2.tlb" "$SYSDIR\stdole2.tlb" "$SYSDIR"
+  !insertmacro InstallLib REGDLL $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\msvbvm60.dll" "$SYSDIR\msvbvm60.dll" "$SYSDIR"
+  !insertmacro InstallLib REGDLL $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\oleaut32.dll" "$SYSDIR\oleaut32.dll" "$SYSDIR"
+  !insertmacro InstallLib REGDLL $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\olepro32.dll" "$SYSDIR\olepro32.dll" "$SYSDIR"
+  !insertmacro InstallLib REGDLL $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\comcat.dll" "$SYSDIR\comcat.dll" "$SYSDIR"
+  !insertmacro InstallLib DLL $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\asycfilt.dll" "$SYSDIR\asycfilt.dll" "$SYSDIR"
+  !insertmacro InstallLib TLB $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\stdole2.tlb" "$SYSDIR\stdole2.tlb" "$SYSDIR"
 
   DetailPrint "Checking Windows Common Controls & Dialogs..."
-  !insertmacro InstallLib REGDLL "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\comct232.ocx" "$SYSDIR\comct232.ocx" "$SYSDIR"
-  !insertmacro InstallLib REGDLL "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\comctl32.ocx" "$SYSDIR\comctl32.ocx" "$SYSDIR"
-  !insertmacro InstallLib REGDLL "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\comdlg32.ocx" "$SYSDIR\comdlg32.ocx" "$SYSDIR"
-  !insertmacro InstallLib REGDLL "${ALREADY_INSTALLED}" REBOOT_PROTECTED "Microsoft Redist\wshom.ocx" "$SYSDIR\wshom.ocx" "$SYSDIR"
+  !insertmacro InstallLib REGDLL $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\comct232.ocx" "$SYSDIR\comct232.ocx" "$SYSDIR"
+  !insertmacro InstallLib REGDLL $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\comctl32.ocx" "$SYSDIR\comctl32.ocx" "$SYSDIR"
+  !insertmacro InstallLib REGDLL $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\comdlg32.ocx" "$SYSDIR\comdlg32.ocx" "$SYSDIR"
+  !insertmacro InstallLib REGDLL $ALREADY_INSTALLED REBOOT_PROTECTED "Microsoft Redist\wshom.ocx" "$SYSDIR\wshom.ocx" "$SYSDIR"
 
   SetOutPath $TEMP
   File "Microsoft Redist\DCOM98\DCOM98.exe"
@@ -158,7 +160,11 @@ SectionEnd
 ; SECTION 2: Core StoreTrainer v1.1 Binary, File Associations & Launcher Keys
 ; ==============================================================================
 Section "$CompanyName $ProductName" TStoreBase
+  ClearErrors
   SetShellVarContext all
+  ${If} $SMPROGRAMS == ""
+    SetShellVarContext current
+  ${EndIf}
 
   SetOutPath $INSTDIR
   SetOverwrite ifnewer
@@ -178,12 +184,14 @@ Section "$CompanyName $ProductName" TStoreBase
   WriteRegStr HKLM "Software\$CompanyName\$ProductName" "SMFolder" "$SMPROGRAMS"
   WriteRegStr HKLM "Software\$CompanyName\$ProductName" "Uninstall Key Location" "Software\Microsoft\Windows\CurrentVersion\Uninstall\$CompanyName $ProductName"
 
-  ; Register '.stf' StoreFile association (double-click launches via '/l', right-click edits via '/e')
+  ; Register '.stf' StoreFile association (double-click launches via '/l', right-click plays game only '/g' or edits '/e')
   WriteRegStr HKCR ".stf" "" "RaggieSoft.StoreFile"
   WriteRegStr HKCR "RaggieSoft.StoreFile" "" "RaggieSoft StoreTrainer Profile"
   WriteRegStr HKCR "RaggieSoft.StoreFile\DefaultIcon" "" "$\"$INSTDIR\TStore.exe$\",0"
   WriteRegStr HKCR "RaggieSoft.StoreFile\shell\open" "" "Launch Game & Trainer"
   WriteRegStr HKCR "RaggieSoft.StoreFile\shell\open\command" "" "$\"$INSTDIR\TStore.exe$\" /l $\"%1$\""
+  WriteRegStr HKCR "RaggieSoft.StoreFile\shell\playunassisted" "" "Play Game Only (No Trainer)"
+  WriteRegStr HKCR "RaggieSoft.StoreFile\shell\playunassisted\command" "" "$\"$INSTDIR\TStore.exe$\" /g $\"%1$\""
   WriteRegStr HKCR "RaggieSoft.StoreFile\shell\edit" "" "Edit in RaggieSoft StoreTrainer"
   WriteRegStr HKCR "RaggieSoft.StoreFile\shell\edit\command" "" "$\"$INSTDIR\TStore.exe$\" /e $\"%1$\""
 
@@ -295,6 +303,7 @@ Function .onInit
   ReadRegStr $IS_INSTALLED HKLM "Software\$CompanyName\$ProductName" "Installation Folder"
   IfFileExists "$IS_INSTALLED\TStore.exe" FileFound EndFileExistsTest
   FileFound:
+    StrCpy $ALREADY_INSTALLED "1"
     StrCpy $INSTDIR "$IS_INSTALLED"
     ${GetFileVersion} "$INSTDIR\TStore.exe" $R0
     ${GetFileVersion} "$EXEPATH" $R1
@@ -326,3 +335,11 @@ Function un.onInit
     ${EndIf}
   ${EndIf}
 FunctionEnd
+
+; Optional Authenticode Signing Hooks (NSIS 3.08+ '!uninstfinalize' signs the inner
+; uninstall.exe stub BEFORE compressing it into the setup payload, and '!finalize'
+; signs the outer tssetup110.exe installer!)
+!ifdef SIGN_HELPER
+  !uninstfinalize '"${SIGN_HELPER}" "%1"'
+  !finalize '"${SIGN_HELPER}" "%1"'
+!endif

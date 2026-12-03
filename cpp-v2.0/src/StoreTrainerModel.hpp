@@ -546,7 +546,9 @@ inline bool ParseClassicStfText(
                 if (!val.empty()) p.displayName = val;
             }
         } else if (currentSection == "game") {
-            if (key == "path" || key == "file" || key == "exe") {
+            if (key == "launchgamefirst" || key == "gamefirst") {
+                p.launchGameFirst = parseVbBool(val);
+            } else if (key == "path" || key == "file" || key == "exe") {
                 p.gamePath = val;
             } else if (key == "switch" || key == "switches" || key == "args") {
                 p.gameSwitch = val;
@@ -554,7 +556,9 @@ inline bool ParseClassicStfText(
                 p.gameWorkingDirectory = val;
             }
         } else if (currentSection == "trainer") {
-            if (key == "path" || key == "file" || key == "exe") {
+            if (key == "trainerlaunchesgame" || key == "trnlaunchesgame") {
+                p.trainerLaunchesGame = parseVbBool(val);
+            } else if (key == "path" || key == "file" || key == "exe") {
                 trn.path = val;
             } else if (key == "switch" || key == "switches" || key == "args") {
                 trn.switchArgs = val;

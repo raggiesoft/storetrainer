@@ -16,12 +16,14 @@ Option Explicit
 '     1. Named Win32 Mutex ('RaggieSoft_StoreTrainer_Mutex'):
 '        Calls 'CreateMutexA' in 'kernel32.dll' (with zero backslash prefixes so
 '        it works all the way back to Windows 95!). Both our NSIS v1.1 patcher
-'        AND StoreTrainer 2.0's Inno Setup installer check this exact Mutex name
-'        to detect if 'TStore.exe' is currently running during an upgrade.
+'        AND StoreTrainer 2.0's RaggieSoft Installer Studio MSI upgrader check
+'        this exact Mutex name to detect if 'TStore.exe' is open during setup.
 '     2. Completed 'CheckCommandLine()' Parser:
 '        - '/l "C:\...\Game.stf"': Loads the '.stf' profile, launches the game +
 '          trainer immediately, and exits via 'ExitProcess' without flashing the
 '          editor window on screen!
+'        - '/g "C:\...\Game.stf"': Launches ONLY the game (unassisted play, no
+'          trainer) and exits cleanly!
 '        - '/e "C:\...\Game.stf"': Opens 'frmMain' pre-loaded with that '.stf'.
 '        - '"C:\...\Game.stf"' (double-clicked in Windows Explorer): Launches!
 ' ==============================================================================
@@ -151,6 +153,31 @@ Public Function CheckCommandLine(Optional ByVal CommandLine As String = "") As I
         Exit Function
     End If
 
+    ' Play Game Only Mode ('/g' or '-g')
+    If strSwitch = "/g" Or strSwitch = "-g" Then
+        SetLaunchingSTF True
+        iOpenRet = OpenStoreFile(strTargetFile)
+        If iOpenRet <> 0 Then
+            MsgBox "Unable to open StoreFile (" & strTargetFile & "). Error code: " & iOpenRet, vbExclamation, App.ProductName
+            CheckCommandLine = -2
+            Exit Function
+        End If
+
+        SetFileName strTargetFile
+        isSilentDirtyReset
+        AddRecentStoreFile strTargetFile
+
+        iLaunchRet = LaunchGameOnly()
+        If iLaunchRet <> 0 Then
+            MsgBox "StoreTrainer could not launch the game (Code " & iLaunchRet & "). Please edit the StoreFile to verify its game path.", vbExclamation, App.ProductName
+            CheckCommandLine = -3
+            Exit Function
+        End If
+
+        CheckCommandLine = 2
+        Exit Function
+    End If
+
     ' Launch Mode ('/l' or '-l')
     If strSwitch = "/l" Or strSwitch = "-l" Then
         SetLaunchingSTF True
@@ -191,16 +218,21 @@ Private Function StripSurroundingQuotes(ByVal sValue As String) As String
     StripSurroundingQuotes = sWork
 End Function
 
-'Displays About & Legal Notice dialog (MIT Code License + Fictitious Entities Notice)
+'Displays About, 1998 Origin Story & Legal Notice dialog (MIT Code License + Fictitious Entities Notice)
 Public Sub AboutStoreTrainer()
     Dim sMsg As String
     sMsg = App.ProductName & " v" & App.Major & "." & App.Minor & "." & App.Revision & _
-           " (Classic Retro Edition — Windows 95 through Windows 11)" & vbCrLf & vbCrLf & _
-           "Copyright (C) 2018-2026 Michael P. Ragsdale (RaggieSoft)" & vbCrLf & _
+           " (Classic Retro Edition - Windows 95 through Windows 11)" & vbCrLf & vbCrLf & _
+           "Origin Story: Back in 1998, StoreTrainer was the very first application " & _
+           "Michael P. Ragsdale ever started writing in Visual Basic 6.0. Although that " & _
+           "original 1998 source code was lost long ago, v1.0 (2018-2020) was rebuilt by " & _
+           "hand from memory in VB6, and v1.1 continues that classic Windows 95-compatible line." & vbCrLf & vbCrLf & _
+           "Copyright (C) 1998, 2018-2026 Michael P. Ragsdale (RaggieSoft)" & vbCrLf & _
            "Code License: MIT License | Website: https://storetrainer.raggiesoft.com" & vbCrLf & vbCrLf & _
            "Work of Fiction Notice: While RaggieSoft StoreTrainer is a real desktop utility, " & _
-           "all narrative characters, bands, universities (CPI, VDU), corporations, transit agencies, " & _
-           "and LLC/Trust entities across RaggieSoft creative properties are works of fiction."
+           "all narrative characters, bands, biographies, universities (CPI, VDU, The Forgers, The Crucible), " & _
+           "corporations (OmniCorp, Apex Records, Prairie Coachworks, Sainte-Claire), transit agencies (BRT, CVTA), " & _
+           "legal filings, events, and LLC/Trust entities across RaggieSoft creative properties are works of fiction."
     MsgBox sMsg, vbInformation + vbOKOnly, "About " & App.ProductName
 End Sub
 

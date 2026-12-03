@@ -22,11 +22,22 @@ $ErrorActionPreference = "Stop"
 $CppRoot        = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $DeveloperRoot  = (Resolve-Path (Join-Path $CppRoot "..\..\..")).Path
 $RsscIncDir     = Join-Path $DeveloperRoot "desktop-apps\raggiescript\include"
+$HelpStudioRoot = Join-Path $DeveloperRoot "desktop-apps\help-studio"
 Set-Location $CppRoot
 
 Write-Host "======================================================================" -ForegroundColor Cyan
 Write-Host "  RaggieSoft StoreTrainer v2.0.0 - x64 + ARM64 Static /MT C++20 Build"  -ForegroundColor Cyan
 Write-Host "======================================================================" -ForegroundColor Cyan
+
+$hostIsArm64 = ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") -or ($env:PROCESSOR_ARCHITEW6432 -eq "ARM64")
+$nativeArch  = if ($hostIsArm64) { "arm64" } else { "x64" }
+
+# Compile offline F1 Help pack (`raggiesoft.storetrainer`) via RaggieSoft Help Studio (`rshbuild.exe`)
+$rshBuild = Join-Path $HelpStudioRoot "bin\$nativeArch\rshbuild.exe"
+if (Test-Path $rshBuild) {
+    & $rshBuild (Join-Path $CppRoot "help\storetrainer-help.rshp")
+    if ($LASTEXITCODE -ne 0) { throw "rshbuild.exe failed compiling storetrainer-help.rshp!" }
+}
 
 $vsCandidates = @(
     "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat",
@@ -42,9 +53,6 @@ foreach ($c in $vsCandidates) {
 }
 if (-not $vcvars) { throw "Could not locate Visual Studio vcvarsall.bat." }
 Write-Host "[1/4] Using Visual C++ Toolchain: $vcvars" -ForegroundColor Green
-
-$hostIsArm64 = ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") -or ($env:PROCESSOR_ARCHITEW6432 -eq "ARM64")
-$nativeArch  = if ($hostIsArm64) { "arm64" } else { "x64" }
 
 foreach ($targetArch in @("arm64", "x64")) {
     $vcvarsArg = if ($hostIsArm64) {
@@ -75,6 +83,18 @@ foreach ($targetArch in @("arm64", "x64")) {
 
     Copy-Item "$outBinDir\StoreTrainer.exe" "$stageArch\StoreTrainer.exe" -Force
     Copy-Item "$CppRoot\samples\storescripts\*.rssc" "$stageArch\Samples\StoreScripts\" -Force
+
+    # Stage offline F1 Help module (`raggiesoft.storetrainer`) + native `RaggieSoftHelp.exe` viewer
+    $helpModSrc = Join-Path $CppRoot "help\out\HelpModules\raggiesoft.storetrainer"
+    if (Test-Path $helpModSrc) {
+        New-Item -ItemType Directory -Force -Path "$stageArch\HelpModules\raggiesoft.storetrainer" | Out-Null
+        Copy-Item "$helpModSrc\*" "$stageArch\HelpModules\raggiesoft.storetrainer\" -Recurse -Force
+    }
+    $viewerSrc = Join-Path $HelpStudioRoot "bin\$targetArch\RaggieSoftHelp.exe"
+    if (Test-Path $viewerSrc) {
+        New-Item -ItemType Directory -Force -Path "$stageArch\HelpViewer" | Out-Null
+        Copy-Item $viewerSrc "$stageArch\HelpViewer\RaggieSoftHelp.exe" -Force
+    }
     $kb = [math]::Round((Get-Item "$outBinDir\StoreTrainer.exe").Length / 1KB, 1)
     Write-Host "      [OK] Built StoreTrainer.exe ($kb KB, $targetArch)." -ForegroundColor Green
 }

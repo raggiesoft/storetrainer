@@ -26,7 +26,7 @@ Option Explicit
 '        In v1.0, switches were wrapped inside extra Chr$(34) quotes, turning
 '        '-windowed -novid' into a single literal argument. v1.1 appends switches
 '        cleanly without outer quotes.
-'     4. Configurable Launch Delay ('LaunchDelaySeconds', 0–30s) & Recent Files MRU:
+'     4. Configurable Launch Delay ('LaunchDelaySeconds', 0-30s) & Recent Files MRU:
 '        Adds '[General] LaunchDelay' using Win32 'Sleep' in 100ms slices with
 '        'DoEvents' so Windows 95/98/2000 stays responsive, plus '[Recent] File1..4'.
 ' ==============================================================================
@@ -266,7 +266,7 @@ cantReadRegistry:
 End Function
 
 ' ==============================================================================
-' RECENT FILES (MRU) HELPERS — Stored in %APPDATA%\RaggieSoft\StoreTrainer\TStore.ini
+' RECENT FILES (MRU) HELPERS - Stored in %APPDATA%\RaggieSoft\StoreTrainer\TStore.ini
 ' ==============================================================================
 Public Sub AddRecentStoreFile(ByVal sPath As String)
     Dim sIni As String
@@ -403,4 +403,31 @@ Public Function Launch() As Integer
 
 LaunchError:
     Launch = 4
+End Function
+
+' Launches ONLY the Game executable (unassisted play, skipping the Trainer)
+Public Function LaunchGameOnly() As Integer
+    On Error GoTo GameOnlyError
+    Dim FSO As FileSystemObject
+    Set FSO = CreateObject("Scripting.FileSystemObject")
+
+    If Trim$(GetGamePath) = "" Or DoesFileExist(GetGamePath) = False Then
+        LaunchGameOnly = 3
+        Exit Function
+    End If
+
+    Dim strGameAndSwitch As String
+    strGameAndSwitch = Chr$(34) & GetGamePath & Chr$(34)
+    If Trim$(GetGameSwitch) <> "" Then
+        strGameAndSwitch = strGameAndSwitch & " " & Trim$(GetGameSwitch)
+    End If
+
+    SetWorkingFolderForExe GetGamePath(), FSO
+    Shell strGameAndSwitch, vbNormalFocus
+    DoEvents
+    LaunchGameOnly = 0
+    Exit Function
+
+GameOnlyError:
+    LaunchGameOnly = 4
 End Function

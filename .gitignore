@@ -4,18 +4,18 @@
 Thumbs.db
 desktop.ini
 
-# Ignore .NET & C++ build outputs and compiled setup binaries
+# Ignore C++20 & Help Studio build outputs and compiled setup binaries
 cpp-v2.0/bin/
 cpp-v2.0/build/
 cpp-v2.0/help/out/
-dotnet-v2.0/**/bin/
-dotnet-v2.0/**/obj/
-dotnet-v2.0/**/x64/
-dotnet-v2.0/**/ARM64/
-dotnet-v2.0/Installers/
 *.user
 *.suo
 
-# Never redistribute copyrighted Microsoft VB6 / DCOM98 / WSH redistributable binaries in Git
+# Never redistribute copyrighted Microsoft VB6 / DCOM98 / WSH redistributable binaries or compiled .exe/.OBJ files in Git
 vb6-v1.1/Installer/Microsoft Redist/
 vb6-v1.1/Installer/*.exe
+vb6-v1.1/Build/*.exe
+vb6-v1.1/Build/*.OBJ
+vb6-v1.1/Build/*.obj
+vb6-v1.1/Build/*.exp
+vb6-v1.1/Build/*.lib

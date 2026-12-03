@@ -96,7 +96,11 @@ VIAddVersionKey "FileVersion" "${Expv_1}.${Expv_2}.${Expv_3}.${Expv_4}"
 !insertmacro MUI_LANGUAGE "English"
 
 Section "$CompanyName $ProductName" TStoreBase
+  ClearErrors
   SetShellVarContext all
+  ${If} $SMPROGRAMS == ""
+    SetShellVarContext current
+  ${EndIf}
 
   SetOutPath $INSTDIR
   SetOverwrite on
@@ -117,12 +121,14 @@ Section "$CompanyName $ProductName" TStoreBase
   WriteRegStr HKLM "Software\$CompanyName\$ProductName" "SMFolder" "$SMPROGRAMS"
   WriteRegStr HKLM "Software\$CompanyName\$ProductName" "Uninstall Key Location" "Software\Microsoft\Windows\CurrentVersion\Uninstall\$CompanyName $ProductName"
 
-  ; Register '.stf' StoreFile association (double-click launches via '/l', right-click edits via '/e')
+  ; Register '.stf' StoreFile association (double-click launches via '/l', right-click plays game only '/g' or edits '/e')
   WriteRegStr HKCR ".stf" "" "RaggieSoft.StoreFile"
   WriteRegStr HKCR "RaggieSoft.StoreFile" "" "RaggieSoft StoreTrainer Profile"
   WriteRegStr HKCR "RaggieSoft.StoreFile\DefaultIcon" "" "$\"$INSTDIR\TStore.exe$\",0"
   WriteRegStr HKCR "RaggieSoft.StoreFile\shell\open" "" "Launch Game & Trainer"
   WriteRegStr HKCR "RaggieSoft.StoreFile\shell\open\command" "" "$\"$INSTDIR\TStore.exe$\" /l $\"%1$\""
+  WriteRegStr HKCR "RaggieSoft.StoreFile\shell\playunassisted" "" "Play Game Only (No Trainer)"
+  WriteRegStr HKCR "RaggieSoft.StoreFile\shell\playunassisted\command" "" "$\"$INSTDIR\TStore.exe$\" /g $\"%1$\""
   WriteRegStr HKCR "RaggieSoft.StoreFile\shell\edit" "" "Edit in RaggieSoft StoreTrainer"
   WriteRegStr HKCR "RaggieSoft.StoreFile\shell\edit\command" "" "$\"$INSTDIR\TStore.exe$\" /e $\"%1$\""
 
@@ -254,3 +260,9 @@ Function un.onInit
     ${EndIf}
   ${EndIf}
 FunctionEnd
+
+; Optional Authenticode Signing Hooks (NSIS 3.08+ '!uninstfinalize' & '!finalize')
+!ifdef SIGN_HELPER
+  !uninstfinalize '"${SIGN_HELPER}" "%1"'
+  !finalize '"${SIGN_HELPER}" "%1"'
+!endif

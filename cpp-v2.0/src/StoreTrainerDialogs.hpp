@@ -189,6 +189,10 @@ inline void ApplyWindowDarkChrome(HWND hwnd, const UiPalette& pal) noexcept {
                 const LONG_PTR style = ::GetWindowLongPtrW(child, GWL_STYLE) & BS_TYPEMASK;
                 if (style == BS_PUSHBUTTON || style == BS_DEFPUSHBUTTON) {
                     ::SetWindowTheme(child, dark ? L"DarkMode_Explorer" : L"Explorer", nullptr);
+                } else {
+                    // For GroupBoxes, CheckBoxes, and RadioButtons in Dark Mode, disable uxtheme's
+                    // hardcoded black caption ink so `WM_CTLCOLORSTATIC` paints high-contrast `#F1F5F9`!
+                    ::SetWindowTheme(child, dark ? L"" : nullptr, dark ? L"" : nullptr);
                 }
             } else {
                 ::SetWindowTheme(child, dark ? L"DarkMode_Explorer" : L"Explorer", nullptr);
@@ -425,7 +429,7 @@ private:
 
         switch (msg) {
             case WM_CREATE: {
-                self->lblHeader_ = ::CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_ENDELLIPSIS,
+                self->lblHeader_ = ::CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_ENDELLIPSIS | SS_NOPREFIX,
                                                      0, 0, 100, 24, hwnd, nullptr, ::GetModuleHandleW(nullptr), nullptr);
                 self->listView_  = ::CreateWindowExW(WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"",
                                                      WS_CHILD | WS_VISIBLE | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_NOSORTHEADER,
@@ -796,7 +800,7 @@ inline LRESULT CALLBACK StoreScriptDialogWndProc(HWND hwnd, UINT msg, WPARAM wPa
             HINSTANCE hi  = ::GetModuleHandleW(nullptr);
 
             auto mkLabel = [&](const wchar_t* txt, int x, int y, int lw, int lh) {
-                HWND h = ::CreateWindowExW(0, L"STATIC", txt, WS_CHILD | WS_VISIBLE, x, y, lw, lh, hwnd, nullptr, hi, nullptr);
+                HWND h = ::CreateWindowExW(0, L"STATIC", txt, WS_CHILD | WS_VISIBLE | SS_NOPREFIX, x, y, lw, lh, hwnd, nullptr, hi, nullptr);
                 ::SendMessageW(h, WM_SETFONT, reinterpret_cast<WPARAM>(ctx->fontUi), TRUE);
                 return h;
             };
@@ -1172,7 +1176,7 @@ inline LRESULT CALLBACK UpgradeWizardWndProc(HWND hwnd, UINT msg, WPARAM wParam,
             HINSTANCE hi  = ::GetModuleHandleW(nullptr);
 
             auto mkLabel = [&](const wchar_t* t, int x, int y, int lw, int lh) {
-                HWND h = ::CreateWindowExW(0, L"STATIC", t, WS_CHILD | WS_VISIBLE, x, y, lw, lh, hwnd, nullptr, hi, nullptr);
+                HWND h = ::CreateWindowExW(0, L"STATIC", t, WS_CHILD | WS_VISIBLE | SS_NOPREFIX, x, y, lw, lh, hwnd, nullptr, hi, nullptr);
                 ::SendMessageW(h, WM_SETFONT, reinterpret_cast<WPARAM>(ctx->fontUi), TRUE);
                 return h;
             };
@@ -1402,7 +1406,7 @@ inline LRESULT CALLBACK SaveBackupsWndProc(HWND hwnd, UINT msg, WPARAM wParam, L
             HINSTANCE hi  = ::GetModuleHandleW(nullptr);
 
             const std::wstring hdr = L"Save-Game Protection (Trainer Insurance) for " + ctx->profile->DisplayTitleWide();
-            HWND lbl = ::CreateWindowExW(0, L"STATIC", hdr.c_str(), WS_CHILD | WS_VISIBLE, pad, pad, w, DpiScale(hwnd, 22), hwnd, nullptr, hi, nullptr);
+            HWND lbl = ::CreateWindowExW(0, L"STATIC", hdr.c_str(), WS_CHILD | WS_VISIBLE | SS_NOPREFIX, pad, pad, w, DpiScale(hwnd, 22), hwnd, nullptr, hi, nullptr);
             ::SendMessageW(lbl, WM_SETFONT, reinterpret_cast<WPARAM>(ctx->fontUi), TRUE);
 
             ctx->listSnaps = ::CreateWindowExW(

@@ -1,0 +1,151 @@
+// ================================================================================
+// FILE: desktop-apps/storetrainer/cpp-v2.0/installer-prep/storetrainer-setup.rssc
+// PROJECT: RaggieSoft StoreTrainer 2.0 — RaggieScript MSI Legacy 1.x Upgrade Engine
+// COMPILER: RaggieSoft Installer Studio v1.0 (`Engine = raggiescript-msi`)
+// WEBSITE: https://storetrainer.raggiesoft.com
+// LICENSE: MIT License (Copyright (c) 2026 Michael P. Ragsdale / RaggieSoft)
+//
+// PLAIN-ENGLISH OVERVIEW FOR 100-LEVEL READERS:
+//   What is this file, and why is it modeled after Microsoft Office 2000 (`DATA1.MSI`)?
+//     When Microsoft shipped Office 2000 (their first Windows Installer `.MSI`
+//     release), millions of PCs had Office 97 installed via Microsoft's older
+//     non-MSI `ACME Setup` engine. Rather than telling users "Please uninstall
+//     Office 97 first" or popping up a second legacy uninstaller window mid-setup,
+//     `DATA1.MSI` detected Office 97 automatically and absorbed its files and
+//     registry entries quietly inside the MSI transaction!
+//
+//     This RaggieScript module (`storetrainer-setup.rssc`) gives **StoreTrainer 2.0**
+//     that exact same seamless Major Upgrade from **StoreTrainer 1.0 & 1.1** (32-bit
+//     NSIS installations)—working identically inside `SetupWizard.exe` (`MsiSetExternalUIRecord`),
+//     interactive `msiexec /i`, and silent `msiexec /i Product.msi /qn`:
+//
+//       1. `detectClassicStoreTrainer1x()` (Immediate Custom Action, `After = AppSearch`):
+//          - Probes 32-bit (`RegView.Wow32`) Registry keys written by StoreTrainer
+//            1.0 & 1.1 (including `v1.0`'s historical `Software\Microsoft Windows\...`
+//            Uninstall key!).
+//          - Populates `LEGACY_ST1X_FOUND`, `LEGACY_ST1X_VERSION`, and `LEGACY_ST1X_DIR`
+//            on the live MSI session without prompting the user.
+//
+//       2. `assimilateClassicStoreTrainer1x()` (Deferred Elevated Custom Action,
+//          `Before = InstallFiles`, `Condition = NOT REMOVE~="ALL"`):
+//          - NEVER launches NSIS `uninstall.exe`!
+//          - Removes ONLY StoreTrainer 1.0 / 1.1 private application files (`TStore.exe`,
+//            `TStore.exe.manifest`, `README.txt`, `LICENSE.rtf`, `TStore.ini`,
+//            `TStore.hlp`, `TStore.cnt`, `uninstall.exe`, and `v1.0`'s `Source\`
+//            folder), removes the 32-bit Start Menu `.lnk`, and deletes the 32-bit
+//            `WOW6432Node` `Uninstall` keys so Windows *Installed apps* shows ONLY
+//            `RaggieSoft StoreTrainer 2.0.0`!
+//          - Because RaggieScript's deferred `RollbackLedger` automatically journals
+//            every `fs.remove*` and `reg.delete*` operation to `.rsw-rollback.jnl`,
+//            canceling setup before completion restores 100% of `v1.x` automatically!
+//          - Shared `SysWOW64` VB6/ActiveX DLLs (`msvbvm60.dll`, `comct232.ocx`,
+//            `comdlg32.ocx`, `wshom.ocx`) and `Documents\My StoreFiles\*.stf` are
+//            NEVER touched!
+// ================================================================================
+
+use installer;
+
+// Helper returning the list of private application files installed by StoreTrainer 1.0 / 1.1.
+fn classicPrivateFileNames() : array {
+    return [
+        "TStore.exe",
+        "TStore.exe.manifest",
+        "README.txt",
+        "LICENSE.rtf",
+        "License.rtf",
+        "TStore.ini",
+        "TStore.hlp",
+        "TStore.cnt",
+        "uninstall.exe"
+    ];
+}
+
+// Step 1: Immediate Discovery Custom Action (`Execution = immediate`, `After = AppSearch`)
+fn detectClassicStoreTrainer1x() : bool {
+    const legacyKey = r"Software\RaggieSoft\StoreTrainer";
+    const uninsKey  = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\RaggieSoft StoreTrainer";
+    const typoKey10 = r"Software\Microsoft Windows\CurrentVersion\Uninstall\RaggieSoft StoreTrainer";
+
+    let oldDir = reg.readString("HKLM", legacyKey, "Installation Folder", "", RegView.Wow32);
+    let oldVer = reg.readString("HKLM", legacyKey, "Product Version", "", RegView.Wow32);
+
+    if (str.len(oldDir) == 0) {
+        oldDir = reg.readString("HKLM", uninsKey, "InstallLocation", "", RegView.Wow32);
+    }
+    if (str.len(oldVer) == 0) {
+        oldVer = reg.readString("HKLM", uninsKey, "DisplayVersion", "", RegView.Wow32);
+    }
+    if (str.len(oldVer) == 0) {
+        oldVer = reg.readString("HKLM", typoKey10, "DisplayVersion", "", RegView.Wow32);
+    }
+
+    if (str.len(oldDir) > 0 && fs.exists(path(oldDir) / "TStore.exe")) {
+        if (mutex.isHeld("RaggieSoft_StoreTrainer_Mutex")) {
+            msi.session.log("Classic StoreTrainer 1.x (TStore.exe) mutex detected; waiting up to 3s...");
+            mutex.waitRelease("RaggieSoft_StoreTrainer_Mutex", 3000);
+        }
+        const resolvedVer = str.len(oldVer) > 0 ? oldVer : "1.0";
+        msi.session.setProperty("LEGACY_ST1X_FOUND", "1");
+        msi.session.setProperty("LEGACY_ST1X_DIR", oldDir);
+        msi.session.setProperty("LEGACY_ST1X_VERSION", resolvedVer);
+        msi.session.log("Detected Classic StoreTrainer " + resolvedVer + " at: " + oldDir);
+    } else {
+        msi.session.setProperty("LEGACY_ST1X_FOUND", "0");
+    }
+    return true;
+}
+
+// Step 2: Deferred Transactional Takeover (`Execution = deferred`, `Impersonate = false`,
+//         `Before = InstallFiles`, `Condition = NOT REMOVE~="ALL"`)
+//   NOTE: Inside `RsscMsiCa.dll`, every `fs.removeIfExists`, `fs.removeTreeIfExists`,
+//   and `reg.deleteKeyTree` call is automatically backed up into `.rsw-rollback.jnl`
+//   and restored in strict LIFO order if the user cancels or if `msiexec` rolls back!
+fn assimilateClassicStoreTrainer1x() : bool {
+    const legacyKey = r"Software\RaggieSoft\StoreTrainer";
+    const uninsKey  = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\RaggieSoft StoreTrainer";
+    const typoKey10 = r"Software\Microsoft Windows\CurrentVersion\Uninstall\RaggieSoft StoreTrainer";
+
+    let oldDir = reg.readString("HKLM", legacyKey, "Installation Folder", "", RegView.Wow32);
+    if (str.len(oldDir) == 0) {
+        oldDir = reg.readString("HKLM", uninsKey, "InstallLocation", "", RegView.Wow32);
+    }
+    if (str.len(oldDir) == 0 || !fs.exists(path(oldDir) / "TStore.exe")) {
+        return true;
+    }
+
+    const oldVer   = reg.readString("HKLM", legacyKey, "Product Version", "1.0", RegView.Wow32);
+    const smFolder = reg.readString("HKLM", legacyKey, "SMFolder", "", RegView.Wow32);
+    const dirPath  = path(oldDir);
+
+    msi.session.log("Assimilating Classic StoreTrainer " + oldVer + " installation at " + oldDir + "...");
+
+    // 1. Remove ONLY StoreTrainer 1.0 / 1.1 private application files (leaving shared
+    //    `SysWOW64` VB6/OCX/WSH DLLs and user `My StoreFiles\*.stf` 100% untouched!).
+    for (leaf in classicPrivateFileNames()) {
+        fs.remove(dirPath / leaf);
+    }
+
+    // 2. Remove `v1.0`'s optional `$INSTDIR\Source` copy if installed.
+    fs.removeTreeIfExists(dirPath / "Source");
+
+    // 3. Remove the legacy 32-bit Start Menu shortcut (`StoreTrainer 2.0` creates its own).
+    if (str.len(smFolder) > 0) {
+        fs.remove(path(smFolder) / "StoreTrainer.lnk");
+    }
+
+    // 4. Clear 32-bit `WOW6432Node` NSIS Uninstall & App keys so Windows Installed Apps
+    //    displays one clean `RaggieSoft StoreTrainer` entry!
+    reg.deleteKeyTree("HKLM", uninsKey, RegView.Wow32);
+    reg.deleteKeyTree("HKLM", typoKey10, RegView.Wow32);
+    reg.deleteKeyTree("HKLM", legacyKey, RegView.Wow32);
+
+    msi.session.log("Classic StoreTrainer " + oldVer + " upgraded cleanly to StoreTrainer 2.0.");
+    return true;
+}
+
+test "Classic private file list includes TStore.exe and uninstall.exe" {
+    const files = classicPrivateFileNames();
+    assert(array.contains(files, "TStore.exe"), "Expected TStore.exe in private cleanup list");
+    assert(array.contains(files, "uninstall.exe"), "Expected uninstall.exe in private cleanup list");
+    assert(!array.contains(files, "msvbvm60.dll"), "Shared VB6 runtime DLL must NEVER be in cleanup list");
+}
