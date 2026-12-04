@@ -1,10 +1,10 @@
 ; ==============================================================================
 ; FILE: projects/apps/storetrainer/storetrainer.rsip
-; APPLICATION: RaggieSoft StoreTrainer (v0.1.0 — Static /MT Win32 C++20 + StoreScript)
+; APPLICATION: RaggieSoft StoreTrainer (v2.0.0 — Static /MT Win32 C++20 + StoreScript)
 ; COMPILER: RaggieSoft Installer Studio v0.1.0 (`Engine = raggiescript-msi`)
 ; ==============================================================================
 ; PLAIN-ENGLISH OVERVIEW FOR 100-LEVEL READERS:
-;   Packages **RaggieSoft StoreTrainer v0.1.0** (`x64` & `ARM64` zero-dependency
+;   Packages **RaggieSoft StoreTrainer v2.0.0** (`x64` & `ARM64` zero-dependency
 ;   static `/MT` Win32 C++20) using RaggieSoft Installer Studio v0.1.0:
 ;     - `WizardLayout = fullscreenteal` (`#008080` Microsoft ACME Setup Engine
 ;       backdrop + floating 3D `#C0C0C0` dialog, honoring StoreTrainer's 1998
@@ -26,7 +26,7 @@ SchemaVersion            = 1.0
 Name                     = RaggieSoft StoreTrainer
 Tagline                  = PC Game, Companion Trainer & StoreScript Save Organizer
 WebsiteLabel             = storetrainer.raggiesoft.com
-Version                  = 0.1.0
+Version                  = 2.0.0
 Manufacturer             = RaggieSoft
 Engine                   = raggiescript-msi
 Script                   = storetrainer-setup.rssc

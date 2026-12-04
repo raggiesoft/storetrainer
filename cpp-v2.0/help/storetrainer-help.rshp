@@ -16,7 +16,7 @@
 [Project]
 ModuleId                 = raggiesoft.storetrainer
 Name                     = RaggieSoft StoreTrainer
-Version                  = 0.1.0
+Version                  = 2.0.0
 Publisher                = RaggieSoft
 Description              = Offline User Guide for RaggieSoft StoreTrainer — PC Game & Companion Trainer Organizer.
 DefaultTopic             = welcome

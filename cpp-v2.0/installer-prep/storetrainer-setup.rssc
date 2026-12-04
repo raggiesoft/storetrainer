@@ -1,7 +1,7 @@
 // ================================================================================
 // FILE: desktop-apps/storetrainer/cpp-v2.0/installer-prep/storetrainer-setup.rssc
 // PROJECT: RaggieSoft StoreTrainer 2.0 — RaggieScript MSI Upgrade & Safe Uninstall
-// COMPILER: RaggieSoft Installer Studio v1.0.0 (`Engine = raggiescript-msi`)
+// COMPILER: RaggieSoft Installer Studio v0.1.0 (`Engine = raggiescript-msi`)
 // WEBSITE: https://storetrainer.raggiesoft.com
 // LICENSE: MIT License (Copyright (c) 2026 Michael P. Ragsdale / RaggieSoft)
 //
