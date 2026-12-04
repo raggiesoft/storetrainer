@@ -33,7 +33,7 @@ namespace storetrainer {
 // 1. Application Version, Mutex & Folder Constants
 // --------------------------------------------------------------------------------
 inline constexpr const wchar_t* kAppTitle          = L"RaggieSoft StoreTrainer";
-inline constexpr const wchar_t* kAppVersionText    = L"2.0.0";
+inline constexpr const wchar_t* kAppVersionText    = L"0.1.0";
 inline constexpr const wchar_t* kAppMutexName      = L"RaggieSoft_StoreTrainer_Mutex";
 inline constexpr const wchar_t* kPortalUrl         = L"https://storetrainer.raggiesoft.com";
 inline constexpr const wchar_t* kGitHubUrl         = L"https://github.com/raggiesoft/storetrainer";

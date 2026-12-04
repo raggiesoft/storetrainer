@@ -330,9 +330,10 @@ private:
         ::AppendMenuW(mHelp, MF_SEPARATOR, 0, nullptr);
         ::AppendMenuW(mHelp, MF_STRING, IDM_HELP_ABOUT,             L"&About RaggieSoft StoreTrainer...");
 
+        // Canonical Windows/CUA Menu Bar Order: File -> View -> [Domain] -> Help
         ::AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(mFile), L"&File");
-        ::AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(mPlay), L"&Play && Tools");
         ::AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(mView), L"&View");
+        ::AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(mPlay), L"&Play && Tools");
         ::AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(mHelp), L"&Help");
         return bar;
     }

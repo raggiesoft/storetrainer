@@ -1573,7 +1573,7 @@ inline void ShowSaveBackupsDialog(
 /// the mandatory Fictitious Persons & Entities Disclaimer).
 inline void ShowAboutDialog(HWND owner, bool focusOriginStory = false) {
     std::wstring body =
-        L"RaggieSoft StoreTrainer — Version 2.0\n"
+        L"RaggieSoft StoreTrainer — Version 0.1.0\n"
         L"Created by Michael P. Ragsdale (https://storetrainer.raggiesoft.com)\n\n"
         L"Why StoreTrainer Means So Much (1998 -> Today):\n"
         L"All the way back in 1998, StoreTrainer was the very first desktop program "
