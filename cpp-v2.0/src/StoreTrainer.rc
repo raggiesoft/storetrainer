@@ -55,7 +55,7 @@ BEGIN
             VALUE "FileDescription",  "RaggieSoft StoreTrainer — PC Game & Companion Trainer Organizer"
             VALUE "FileVersion",      "2.0.0.0"
             VALUE "InternalName",     "StoreTrainer.exe"
-            VALUE "LegalCopyright",   "Copyright (c) 1998-2026 Michael P. Ragsdale (MIT License)"
+            VALUE "LegalCopyright",   "Copyright (c) 1998-2027 Michael P. Ragsdale (MIT License)"
             VALUE "OriginalFilename", "StoreTrainer.exe"
             VALUE "ProductName",      "RaggieSoft StoreTrainer"
             VALUE "ProductVersion",   "2.0.0"
